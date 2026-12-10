@@ -1,0 +1,18 @@
+{
+  "name": "NetCheck — Network speed monitor",
+  "short_name": "NetCheck",
+  "description": "Run recurring network speed tests, track download, upload and latency over time, and export your results. Runs in your browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafbf9",
+  "theme_color": "#2d7657",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
