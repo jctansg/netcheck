@@ -4,6 +4,23 @@ NetCheck is a private, browser-based monitor for both network speed and connecti
 
 **Live:** https://jctansg.github.io/netcheck/
 
+## Requirements
+- Node.js `>=22.23.4`
+- npm
+
+## Commands
+Run these from the project root:
+
+```sh
+npm install
+npm run dev       # local dev server at localhost:4321/netcheck/
+npm run build     # production build into dist/
+npm run preview   # preview dist/ locally
+npm run astro ... # run Astro CLI commands
+```
+
+The deployable site is the `dist/` directory. It is deployed at `https://jctansg.github.io/netcheck/`, so `astro.config.mjs` sets `site` and `base`.
+
 ## Features
 
 - Scheduled speed and connectivity checks (15 seconds – 60 minutes) with automatic stop after 1 minute – 24 hours
@@ -20,10 +37,7 @@ NetCheck is a private, browser-based monitor for both network speed and connecti
 - 12 languages, each with its own HTML file
 
 ## Languages
-
-English, 中文, हिन्दी, Español, Français, Bahasa Indonesia, Português, Русский, العربية, 日本語, 한국어, Tiếng Việt — choose one from the language menu in the header.
-
-## How it works
+English lives at `/`; the other eleven languages get their own routes (`/zh/`, `/hi/`, `/es/`, `/fr/`, `/id/`, `/pt/`, `/ru/`, `/ar/`, `/ja/`, `/ko/`, `/vi/`). `vn` is the internal code; it maps to the ISO `vi` prefix. Pick a language from the language menu to switch. Arabic renders right-to-left. The list of languages is English, 中文, हिन्दी, Español, Français, Bahasa Indonesia, Português, Русский, العربية, 日本語, 한국어, Tiếng Việt.
 
 - Each scheduled check measures 3 HTTP round trips to `https://speed.cloudflare.com`, then a fixed-size download from a local `speedtest-*.mb.bin` file and an upload to Cloudflare.
 - Repeated checks can show whether responsiveness, jitter, throughput, and successful requests stay consistent during a monitoring session. Checks run at the configured interval; this is not a continuous packet-level connection test.
@@ -31,37 +45,45 @@ English, 中文, हिन्दी, Español, Français, Bahasa Indonesia, Port
 - Throughput includes request overhead; it is a browser estimate, not a guaranteed line rate or ICMP ping. Latency is measured with HTTP requests, and jitter is the mean absolute difference between consecutive HTTP round trips.
 - Sessions and settings are stored in `localStorage` (`pulse.tests.v1`, `pulse.settings.v1`). Nothing is sent to a NetCheck server; Cloudflare receives your IP address as part of the speed test.
 - Missed slots (e.g. while the device sleeps) are recorded as skipped, never replayed; they are not counted as network failures.
-- The original single-file build is kept as `netcheck.html` for reference; the maintained app is `index.html` plus `app.js` / `style.css` / `i18n.js`.
+- The original single-file build is kept as `netcheck.html` for reference; the maintained app is this Astro project, built to `dist/`.
 
-## Run locally
-
-Any static server from this folder:
-
-```bash
-python3 -m http.server 8000
-# → http://localhost:8000/index.html
-```
-
-Opening `index.html` directly with `file://` works for the UI, but the service worker and keep-awake need HTTPS or localhost.
-
-## Structure
-
-```
-netcheck/
-├── index.html … vn.html   # one page per language
-├── app.js                 # speed-test and UI logic, sharing, language menu
-├── style.css              # all styles
-├── i18n.js                # dictionaries + t() helper
-├── sw.js                  # service worker (offline cache)
-├── manifest.webmanifest   # PWA manifest
-├── icon.svg / og-image.png
+## Project structure
+```text
+src/
+├── pageComponents/   Page body (NetCheck.astro)
+├── layouts/          Base HTML document and head metadata
+├── lib/              i18n dictionaries, locale helpers, SEO, sitemap
+├── pages/            Routes (/, /[locale]/), 404 and sitemap.xml endpoint
+├── scripts/          Application logic (app.js)
+├── styles/           Global CSS
+├── data/             Per-language head copy and metadata (bodies.js with translated page bodies, seo.js)
+└── content.js        Site identity and canonical URL
+public/
+├── icon.svg
+├── og-image.png
+├── manifest.webmanifest
 ├── speedtest-3mb.bin      # local download payloads (3 / 12 / 30 MB)
 ├── speedtest-12mb.bin
 ├── speedtest-30mb.bin
-├── netcheck.html          # original single-file build (legacy)
-└── README.md
+└── sw.js             Service worker (PWA offline cache)
 ```
 
-## License
+All twelve routes share one page component, one stylesheet and the same application code; changing tool logic or a translation is a single-file edit that takes effect on every language. The translated page markup lives in `src/data/bodies.js` and is rendered by `NetCheck.astro`.
 
+## Updating content
+- Site identity and canonical URL: `SITE` in `src/content.js`
+- Languages and URL prefixes: `src/lib/locales.js`
+- Translations: dictionaries in `src/lib/i18n.js` (`EN`, `D`, `translate()`)
+- Per-language head copy and JSON-LD metadata: `SEO` and `JSONLD` in `src/data/seo.js`
+- Page copy and markup: `src/pageComponents/NetCheck.astro` and the translated body HTML in `src/data/bodies.js`
+- Application logic: `src/scripts/app.js`
+- Styles: `src/styles/global.css`
+- Static files (icons, manifest, service worker, download payloads): `public/`
+
+## Deployment
+1. Run `npm run build`.
+2. Upload the contents of `dist/` to the static host.
+3. Confirm `SITE.url` in `src/content.js` and `base` in `astro.config.mjs` match the final public URL.
+
+## License
 MIT

@@ -3,9 +3,12 @@
  * Every HTML page sets <html lang>, so dictionaries are selected on load.
  */
 /* i18n.js — NetCheck translations and t() helper. */
-(function () {
-  'use strict';
-  var LANG = (document.documentElement.lang || 'en').split('-')[0].toLowerCase();
+const LANG = (function resolveLang() {
+  if (typeof document === 'undefined') return 'en';
+  const code = document.documentElement.dataset.lang;
+  if (code) return String(code).toLowerCase();
+  return ((document.documentElement.lang || 'en').split('-')[0]).toLowerCase();
+})();
   var EN = {
   "brand.home": "NetCheck home",
   "nav.config": "Configuration",
@@ -1857,5 +1860,16 @@
     });
     return s;
   }
-  window.NETCHECK_T = t;
-})();
+/**
+ * Translate a key for an explicit language, interpolating `{name}` placeholders.
+ * @param {string} lang - dictionary key (e.g. 'zh', 'vn')
+ * @param {string} key
+ * @param {Object<string,string|number>} [vars]
+ * @returns {string}
+ */
+export function translate(lang, key, vars) {
+  var s = (D[lang] && D[lang][key]) || EN[key] || key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; });
+  return s;
+}
+export { t };

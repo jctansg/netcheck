@@ -1,3 +1,5 @@
+import { t as T } from '../lib/i18n.js';
+const BASE = import.meta.env.BASE_URL;
 /**
  * NetCheck — network speed monitoring app.
  *
@@ -14,7 +16,6 @@
  * @param {Object<string, *>} [vars] Placeholder values.
  * @returns {string} Translated string, or the key when i18n.js has not loaded.
  */
-const T = (key, vars) => window.NETCHECK_T ? window.NETCHECK_T(key, vars) : key;
 /**
  * Shorthand for getElementById.
  * @param {string} id Element id.
@@ -294,7 +295,7 @@ async function transfer(kind,bytes,run){
   const onAbort=()=>controller.abort();run.controller.signal.addEventListener('abort',onAbort,{once:true});
   const timeout=setTimeout(()=>{timedOut=true;controller.abort();},run.session.config.timeout*1000);
   // Cache-busting query prevents a cached payload from faking a transfer.
-  const url=kind==='download'?`./speedtest-${bytes/1000000}mb.bin?nc=${uid()}`:`${ENDPOINT}/${kind==='upload'?'__up':'__down'}?bytes=${bytes}&nc=${uid()}`;
+  const url=kind==='download'?`${BASE}speedtest-${bytes/1000000}mb.bin?nc=${uid()}`:`${ENDPOINT}/${kind==='upload'?'__up':'__down'}?bytes=${bytes}&nc=${uid()}`;
   let body;
   // Random bytes avoid compression shrinking the measured upload.
   if(kind==='upload'){body=new Uint8Array(bytes);for(let offset=0;offset<bytes;offset+=65536)crypto.getRandomValues(body.subarray(offset,Math.min(bytes,offset+65536)));}
@@ -586,5 +587,5 @@ async function shareNetCheck() {
 })();
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  window.addEventListener('load', () => navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {}));
 }

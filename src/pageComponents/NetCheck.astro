@@ -1,0 +1,11 @@
+---
+import { BODIES } from '../data/bodies.js';
+
+const { lang = 'en' } = Astro.props;
+---
+
+<Fragment set:html={BODIES[lang] || BODIES.en} />
+
+<script>
+  import '../scripts/app.js';
+</script>

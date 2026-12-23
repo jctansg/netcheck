@@ -1,12 +1,10 @@
 /* Service worker for NetCheck — app shell offline cache. */
 /** Cache name; bump this to invalidate the offline app shell. */
-const CACHE = 'netcheck-v1';
+const CACHE = 'netcheck-v2';
 /** Static assets cached on install. Large speed-test payloads are excluded. */
 const SHELL = [
-  './', './index.html', './style.css', './app.js', './i18n.js',
-  './manifest.webmanifest', './icon.svg', './og-image.png',
-  './zh.html', './hi.html', './es.html', './fr.html', './id.html',
-  './pt.html', './ru.html', './ar.html', './ja.html', './ko.html', './vn.html'
+  './', './zh/', './hi/', './es/', './fr/', './id/', './pt/', './ru/', './ar/', './ja/', './ko/', './vi/',
+  './manifest.webmanifest', './icon.svg', './og-image.png'
 ];
 /** Cache the app shell, then activate immediately. */
 self.addEventListener('install', event => {
